@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Xmas Pink - Ultimate</title>
+    <style>
+        /* --- BẢNG MÀU --- */
+        :root {
+            --pink-light: #ffe6ef; 
+            --pink-dark: #ffbed5;  
+            --vintage-red: #8b181d;
+            --deep-red: #6f0f11;
+            --beige: #fff4e6; 
+            --overlay: rgba(80, 20, 40, 0.9);
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            margin: 0; 
+            background: radial-gradient(circle at center, var(--pink-light), var(--pink-dark)); 
+            color: var(--deep-red); 
+            font-family: 'Segoe UI', sans-serif; 
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            overflow: hidden; 
+        }
+
+        @media (max-width: 768px) {
+            body { overflow: auto; align-items: flex-start; padding-top: 20px; padding-bottom: 20px; }
+        }
+        
+        #snow-canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1; }
+
+        /* --- INTRO SCREEN --- */
+        #intro-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--vintage-red);
+            z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            flex-direction: column;
+            animation: fadeOutIntro 2.5s forwards;
+            pointer-events: none;
+        }
+        .intro-snowflake { font-size: 100px; color: var(--beige); animation: spinIntro 3s linear infinite; }
+        @keyframes fadeOutIntro { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+        @keyframes spinIntro { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- KHUNG CHÍNH --- */
+        .main-layout { 
+            position: relative; 
+            z-index: 2; 
+            display: flex; 
+            gap: 20px; 
+            align-items: stretch; 
+            background: rgba(255, 255, 255, 0.35); 
+            padding: 25px; 
+            border-radius: 25px; 
+            backdrop-filter: blur(12px); 
+            border: 2px solid rgba(255, 255, 255, 0.7); 
+            box-shadow: 0 20px 50px rgba(139, 24, 29, 0.2); 
+            max-width: 1000px;
+            width: 95vw;
+            overflow: hidden; /* Cắt phần Santa bay ra ngoài */
+        }
+
+        /* --- ÔNG GIÀ NOEL LOGIC MỚI --- */
+        /* 1. KHUNG BAO (Chịu trách nhiệm bay qua màn hình) */
+        #santa-container {
+            position: absolute;
+            top: 10%;
+            left: 100%; /* Xuất phát từ bên phải */
+            width: 160px;
+            z-index: 50;
+            pointer-events: auto; /* Để click được */
+        }
+
+        /* Animation bay toàn cục */
+        .santa-fly-anim {
+            animation: santaFlyInFrame 18s linear infinite;
+        }
+
+        @keyframes santaFlyInFrame {
+            0% { left: 100%; transform: translateY(0) rotate(5deg); }
+            25% { transform: translateY(40px) rotate(0deg); }
+            50% { transform: translateY(0) rotate(-5deg); }
+            75% { transform: translateY(-40px) rotate(0deg); }
+            100% { left: -25%; transform: translateY(0) rotate(5deg); }
+        }
+
+        /* 2. ẢNH SANTA (Chịu trách nhiệm hiển thị và xoay) */
+        #santa-img {
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2));
+        }
+
+        /* 3. HIỆU ỨNG "BỊ BẮN DÂY THUN" (XOAY VÒNG VÒNG) */
+        .santa-dizzy {
+            animation: rubberBandSpin 1s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        @keyframes rubberBandSpin {
+            0% { transform: scale(1) rotate(0deg); }
+            30% { transform: scale(1.2) rotate(-20deg); } /* Lùi lại lấy đà */
+            50% { transform: scale(0.8) rotate(380deg); } /* Xoay tít mù */
+            70% { transform: scale(1.1) rotate(340deg); } /* Nảy quá đà */
+            100% { transform: scale(1) rotate(360deg); } /* Về vị trí cũ */
+        }
+
+        /* --- CỘT TRÁI (Tree + Gallery) --- */
+        #left-col { flex: 1.5; display: flex; flex-direction: column; justify-content: space-between; position: relative; z-index: 5; }
+        #tree-zone { position: relative; width: 100%; height: 500px; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 5px; }
+        #user-tree-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 15px 30px rgba(139, 24, 29, 0.4)); }
+        .gallery-label { text-align: center; color: var(--deep-red); margin: 5px 0; font-family: 'Brush Script MT', cursive; font-size: 20px; text-shadow: 1px 1px 0 rgba(255,255,255,0.5); }
+        .tree-gallery { width: 100%; height: 70px; display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(255, 255, 255, 0.5); border-radius: 15px; overflow-x: auto; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.8); }
+        .tree-gallery::-webkit-scrollbar { display: none; }
+        .thumb-img { width: 50px; height: 50px; min-width: 50px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 2px solid transparent; transition: 0.2s; background: #fff; }
+        .thumb-img.selected { border-color: var(--vintage-red); transform: scale(1.1); box-shadow: 0 0 10px var(--pink-dark); }
+
+        /* --- CỘT PHẢI (Sidebar) --- */
+        .sidebar { flex: 1; display: flex; flex-direction: column; gap: 15px; background: var(--beige); padding: 20px; border-radius: 20px; border: 3px solid var(--pink-dark); min-width: 300px; z-index: 10; }
+        h1 { margin: 0; text-align: center; color: var(--deep-red); font-family: 'Brush Script MT', cursive; font-size: 32px; }
+        .canvas-preview-wrapper { background: #fff; border-radius: 12px; border: 2px dashed var(--vintage-red); height: 180px; position: relative; cursor: pointer; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .canvas-preview-wrapper:hover { background: #fffbf0; }
+        .preview-text { position: absolute; pointer-events: none; color: #aaa; font-size: 14px; text-align: center; }
+        #preview-img { max-width: 100%; max-height: 100%; display: none; }
+        .actions { display: flex; gap: 10px; margin-top: auto; }
+        button.action-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; color: white; transition: 0.2s; }
+        .btn-write { background: var(--pink-dark); color: var(--deep-red); border: 2px solid var(--vintage-red); }
+        .btn-save { background: var(--vintage-red); box-shadow: 0 4px 0 var(--deep-red); }
+        .btn-save:active { transform: translateY(4px); box-shadow: none; }
+
+        /* MUSIC BUTTON */
+        #music-toggle { position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px; background: var(--vintage-red); color: white; border-radius: 50%; border: 3px solid var(--beige); display: flex; justify-content: center; align-items: center; font-size: 24px; cursor: pointer; z-index: 999; box-shadow: 0 5px 15px rgba(0,0,0,0.3); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        /* --- POPUP VIẾT THƯ --- */
+        .write-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 200; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .write-modal-content { background: var(--beige); width: 90%; max-width: 500px; height: 85vh; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; border: 4px solid var(--vintage-red); box-shadow: 0 0 30px rgba(0,0,0,0.5); animation: popUp 0.3s ease-out; }
+        @keyframes popUp { from{transform: translateY(50px); opacity: 0;} to{transform: translateY(0); opacity: 1;} }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .scrollable-canvas-area { flex: 1; background: #fff; border: 2px solid var(--deep-red); border-radius: 10px; overflow-y: auto; overflow-x: hidden; position: relative; touch-action: none; cursor: crosshair; }
+        canvas#hwCanvas { display: block; background: #fff; }
+        .modal-tools { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; flex-wrap: wrap; gap: 10px; }
+        .colors { display: flex; gap: 8px; align-items: center; }
+        .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); cursor: pointer; transition: 0.2s; }
+        .color-dot.active { transform: scale(1.2); border-color: var(--deep-red); box-shadow: 0 0 0 2px rgba(0,0,0,0.2); }
+        .eraser-btn { width: 32px; height: 32px; background: #ddd; border-radius: 5px; display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px solid #fff; font-size: 18px; }
+        .eraser-btn.active { border-color: var(--deep-red); background: #fff; transform: scale(1.1); }
+        .modal-btns { display: flex; gap: 8px; }
+        button.tool-btn { border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; transition: 0.2s; }
+        .btn-undo { background: #7f8c8d; color: white; display: flex; align-items: center; gap: 5px; }
+        .btn-extend { background: var(--pink-dark); color: var(--deep-red); }
+        .btn-done { background: var(--vintage-red); color: white; padding: 8px 20px; font-size: 14px; }
+        .btn-clear-modal { background: #b08d9b; color: white; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) { .main-layout { flex-direction: column; width: 95%; padding: 15px; margin-top: 10px; height: auto; } #tree-zone { height: 350px; } #left-col { flex: none; width: 100%; } .sidebar { width: 100%; min-width: 0; } .write-modal-content { width: 95%; height: 90vh; } }
+
+        /* GIFT ITEMS */
+        .gift-item { position: absolute; width: 45px; height: 45px; z-index: 10; cursor: pointer; }
+        .floating { animation: floatBox 3s infinite ease-in-out; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.3)); }
+        .attention-please { animation: shakeAndGlow 0.5s infinite; z-index: 100 !important; filter: drop-shadow(0 0 10px gold) !important; transform-origin: center; }
+        @keyframes floatBox { 0%,100%{transform: translateY(0);} 50%{transform: translateY(-5px);} }
+        @keyframes shakeAndGlow { 0% { transform: scale(1.2) rotate(0deg); } 25% { transform: scale(1.3) rotate(-15deg); } 50% { transform: scale(1.3) rotate(15deg); } 75% { transform: scale(1.3) rotate(-15deg); } 100% { transform: scale(1.2) rotate(0deg); } }
+        
+        .view-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 300; display: none; justify-content: center; align-items: center; }
+        .view-modal-content { background: var(--beige); padding: 20px; border-radius: 20px; text-align: center; max-width: 90%; max-height: 80vh; overflow-y: auto; border: 3px solid var(--vintage-red); position: relative; }
+        .wish-image-display { max-width: 100%; border-radius: 10px; border: 1px dashed var(--deep-red); }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="intro-snowflake">❄️</div>
+        <p style="color:white; font-family: cursive; margin-top:10px;">Merry Christmas...</p>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="/removed/song.mp3" type="audio/mpeg">
+    </audio>
+    <div id="music-toggle" onclick="toggleMusic()">🎵</div>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="main-layout">
+        <div id="santa-container" class="santa-fly-anim">
+            <img id="santa-img" src="/removed/unnamed.png" alt="Santa Claus" onclick="hitSanta()">
+        </div>
+
+        <div id="left-col">
+            <div id="tree-zone">
+                <label style="position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.5); padding: 5px 10px; border-radius: 15px; font-size: 12px; color: var(--deep-red); z-index: 5;">
+                    📷 Đổi Cây
+                    <input type="file" id="file-input" accept="image/png, image/jpeg" style="display: none;">
+                </label>
+                <div id="drop-zone" style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-end; position: relative; overflow: hidden;">
+                    <img id="user-tree-img" src="" alt="Tree">
+                </div>
+            </div>
+            
+            <p class="gallery-label">✨ Chọn cây thông xing xẻo ở đây nha ✨</p>
+            <div class="tree-gallery" id="gallery-container"></div>
+        </div>
+
+        <div class="sidebar">
+            <h1>Secret Santa 🎅</h1>
+            <div class="canvas-preview-wrapper" onclick="openWriteModal()">
+                <p class="preview-text" id="preview-hint">✍️ Nhấn vào đây để<br>viết thư tay...</p>
+                <img id="preview-img" src="" alt="Wish Preview">
+            </div>
+            <p style="text-align: center; font-size: 13px; font-style: italic; margin: 5px 0;">"Giáng sinh ấm áp bên người mình yêu thương nhé..."</p>
+            <div class="actions">
+                <button class="action-btn btn-write" onclick="openWriteModal()">✏️ Viết / Sửa</button>
+                <button class="action-btn btn-save" onclick="packAndHang()">🎁 Treo Lên</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="write-modal-overlay" id="write-modal">
+        <div class="write-modal-content">
+            <div class="modal-header">
+                <h3 style="margin: 0; color: var(--deep-red);">Viết Lời Chúc 🎄</h3>
+                <span onclick="closeWriteModal()" style="font-size: 24px; cursor: pointer;">&times;</span>
+            </div>
+            <div class="scrollable-canvas-area" id="canvas-container">
+                <canvas id="hwCanvas" width="350" height="400"></canvas>
+            </div>
+            <div class="modal-tools">
+                <div class="colors">
+                    <div class="color-dot active" style="background: #1d351d;" onclick="setColor('#1d351d')"></div>
+                    <div class="color-dot" style="background: #8b181d;" onclick="setColor('#8b181d')"></div>
+                    <div class="color-dot" style="background: #000;" onclick="setColor('#000')"></div>
+                    <div class="eraser-btn" onclick="setEraser(this)" title="Tẩy">🧹</div>
+                </div>
+                <div class="modal-btns">
+                    <button class="tool-btn btn-undo" onclick="undoLast()">↩</button>
+                    <button class="tool-btn btn-clear-modal" onclick="clearCanvas()">Xóa</button>
+                    <button class="tool-btn btn-extend" onclick="extendCanvas()">+ Dài</button>
+                    <button class="tool-btn btn-done" onclick="saveAndCloseModal()">Xong</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="view-modal-overlay" id="view-modal">
+        <div class="view-modal-content">
+            <span onclick="document.getElementById('view-modal').style.display='none'" style="position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer;">&times;</span>
+            <h3 style="color: var(--deep-red); margin-top: 0;">Lời nhắn bí mật ❤️</h3>
+            <img src="" class="wish-image-display" id="view-img">
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onChildAdded, onChildChanged, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // --- CẤU HÌNH FIREBASE ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnWpOqYyIVx4sEQlWu9MdPlg1-mdkHRwE",
+            authDomain: "xmastree-fee0e.firebaseapp.com",
+            databaseURL: "https://xmastree-fee0e-default-rtdb.firebaseio.com",
+            projectId: "xmastree-fee0e",
+            storageBucket: "xmastree-fee0e.firebasestorage.app",
+            messagingSenderId: "173453716652",
+            appId: "1:173453716652:web:765813152c8b25f510c309",
+            measurementId: "G-QJ9Y4ZFNCM"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        console.log("Firebase Connected");
+
+        // --- GLOBAL VARIABLES ---
+        const ORNAMENTS = ["https://cdn-icons-png.flaticon.com/512/4213/4213650.png", "https://cdn-icons-png.flaticon.com/512/744/744546.png", "https://cdn-icons-png.flaticon.com/512/3799/3799960.png", "https://cdn-icons-png.flaticon.com/512/1694/1694364.png", "https://cdn-icons-png.flaticon.com/512/3504/3504855.png", "https://cdn-icons-png.flaticon.com/512/614/614105.png", "https://cdn-icons-png.flaticon.com/512/614/614093.png"];
+        
+        let painting = false;
+        let currentColor = '#1d351d';
+        let hasContent = false;
+        let drawingHistory = [];
+        const MAX_HISTORY = 20;
+
+        const canvas = document.getElementById('hwCanvas');
+        const ctx = canvas.getContext('2d');
+        const dropZone = document.getElementById('drop-zone');
+        const previewImg = document.getElementById('preview-img');
+        const previewHint = document.getElementById('preview-hint');
+        const writeModal = document.getElementById('write-modal');
+        const canvasContainer = document.getElementById('canvas-container');
+
+        // --- INIT FUNCTIONS ---
+        function initContext() {
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = currentColor;
+            ctx.globalCompositeOperation = 'source-over';
+        }
+        initContext();
+
+        // --- CANVAS LOGIC EXPOSED ---
+        window.setColor = (color) => {
+            currentColor = color;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.globalCompositeOperation = 'source-over';
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+            document.querySelectorAll('.eraser-btn').forEach(d => d.classList.remove('active'));
+        };
+
+        window.setEraser = (el) => {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.lineWidth = 15;
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+            el.classList.add('active');
+        };
+
+        window.saveState = () => {
+            if (drawingHistory.length >= MAX_HISTORY) drawingHistory.shift();
+            drawingHistory.push(canvas.toDataURL());
+        };
+
+        window.undoLast = () => {
+            if (drawingHistory.length === 0) return;
+            const previousState = drawingHistory.pop();
+            const img = new Image();
+            img.src = previousState;
+            img.onload = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.drawImage(img, 0, 0);
+            };
+        };
+
+        window.clearCanvas = () => {
+            window.saveState();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasContent = false;
+        };
+
+        window.extendCanvas = () => {
+            window.saveState();
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            tempCtx.drawImage(canvas, 0, 0);
+            canvas.height += 200;
+            initContext();
+            ctx.drawImage(tempCanvas, 0, 0);
+        };
+
+        window.openWriteModal = () => {
+            writeModal.style.display = 'flex';
+            const modalWidth = canvasContainer.clientWidth;
+            if (canvas.width !== modalWidth) {
+                const temp = canvas.toDataURL();
+                canvas.width = modalWidth;
+                const img = new Image();
+                img.src = temp;
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0);
+                    if (drawingHistory.length === 0) window.saveState();
+                };
+                initContext();
+            }
+        };
+
+        window.closeWriteModal = () => { writeModal.style.display = 'none'; };
+
+        window.saveAndCloseModal = () => {
+            const dataUrl = canvas.toDataURL();
+            const blank = document.createElement('canvas');
+            blank.width = canvas.width;
+            blank.height = canvas.height;
+            if (canvas.toDataURL() !== blank.toDataURL()) {
+                previewImg.src = dataUrl;
+                previewImg.style.display = 'block';
+                previewHint.style.display = 'none';
+                hasContent = true;
+            } else {
+                hasContent = false;
+                previewImg.style.display = 'none';
+                previewHint.style.display = 'block';
+            }
+            window.closeWriteModal();
+        };
+
+        const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        };
+        const start = (e) => { window.saveState(); painting = true; ctx.beginPath(); draw(e); };
+        const end = () => { painting = false; ctx.beginPath(); };
+        const draw = (e) => {
+            if (!painting) return;
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        };
+        canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', draw); window.addEventListener('mouseup', end);
+        canvas.addEventListener('touchstart', (e) => { if(e.target == canvas) e.preventDefault(); start(e); }, {passive: false});
+        canvas.addEventListener('touchmove', (e) => { if(e.target == canvas) e.preventDefault(); draw(e); }, {passive: false});
+        window.addEventListener('touchend', end);
+
+
+        // --- RENDER & SYNC ---
+        function renderGift(data, key) {
+            if (document.getElementById(`gift-${key}`)) return;
+
+            const giftItem = document.createElement('img');
+            giftItem.id = `gift-${key}`;
+            giftItem.src = data.icon;
+            giftItem.className = 'gift-item floating';
+            giftItem.dataset.secretMessage = data.message;
+            giftItem.style.left = data.left;
+            giftItem.style.top = data.top;
+
+            const now = Date.now();
+            if (data.timestamp && (now - data.timestamp < 10000)) {
+                giftItem.classList.remove('floating');
+                giftItem.classList.add('attention-please');
+                setTimeout(() => {
+                    giftItem.classList.remove('attention-please');
+                    giftItem.classList.add('floating');
+                }, 3000);
+            }
+
+            giftItem.addEventListener('click', () => {
+                if(giftItem.getAttribute('data-dragging') !== 'true') {
+                    document.getElementById('view-img').src = giftItem.dataset.secretMessage;
+                    document.getElementById('view-modal').style.display = 'flex';
+                }
+            });
+
+            dropZone.appendChild(giftItem);
+            makeDraggable(giftItem, key);
+        }
+
+        function makeDraggable(el, key) {
+            let startX, startY;
+            const handleStart = (e) => {
+                el.setAttribute('data-dragging', 'false');
+                startX = e.clientX || e.touches[0].clientX;
+                startY = e.clientY || e.touches[0].clientY;
+                el.style.zIndex = 1000;
+            };
+            const handleMove = (e) => {
+                if (!startX) return;
+                e.preventDefault();
+                el.setAttribute('data-dragging', 'true');
+                const cx = e.clientX || e.touches[0].clientX;
+                const cy = e.clientY || e.touches[0].clientY;
+                el.style.left = (el.offsetLeft + cx - startX) + "px";
+                el.style.top = (el.offsetTop + cy - startY) + "px";
+                startX = cx;
+                startY = cy;
+            };
+            const handleEnd = () => {
+                if (!startX) return;
+                
+                const parent = el.offsetParent;
+                if (parent) {
+                    const leftPct = (el.offsetLeft / parent.offsetWidth) * 100 + '%';
+                    const topPct = (el.offsetTop / parent.offsetHeight) * 100 + '%';
+                    
+                    if (key) {
+                        update(ref(db, 'decorations/' + key), {
+                            left: leftPct,
+                            top: topPct
+                        });
+                    }
+                }
+                startX = null;
+                el.style.zIndex = 10;
+                el.setAttribute('data-dragging', 'false');
+            };
+            el.addEventListener('mousedown', handleStart); window.addEventListener('mousemove', handleMove); window.addEventListener('mouseup', handleEnd);
+            el.addEventListener('touchstart', handleStart, {passive:false}); window.addEventListener('touchmove', handleMove, {passive:false}); window.addEventListener('touchend', handleEnd);
+        }
+
+        window.packAndHang = () => {
+            if (!hasContent) { alert("Bạn chưa viết gì cả!"); return; }
+            
+            const handwritingData = canvas.toDataURL();
+            const randomIconUrl = ORNAMENTS[Math.floor(Math.random() * ORNAMENTS.length)];
+            const giftData = {
+                icon: randomIconUrl,
+                message: handwritingData,
+                left: '45%',
+                top: '50%',
+                timestamp: Date.now()
+            };
+
+            push(ref(db, 'decorations'), giftData)
+                .then(() => console.log("Sent successfully"))
+                .catch((e) => alert("Lỗi gửi quà: " + e.message));
+
+            window.clearCanvas();
+            previewImg.style.display = 'none';
+            previewHint.style.display = 'block';
+            hasContent = false;
+        };
+
+        // --- FIREBASE LISTENERS ---
+        onChildAdded(ref(db, 'decorations'), (snapshot) => {
+            renderGift(snapshot.val(), snapshot.key);
+        });
+
+        onChildChanged(ref(db, 'decorations'), (snapshot) => {
+            const data = snapshot.val();
+            const el = document.getElementById(`gift-${snapshot.key}`);
+            if (el && el.getAttribute('data-dragging') !== 'true') {
+                el.style.left = data.left;
+                el.style.top = data.top;
+            }
+        });
+
+        onValue(ref(db, 'currentTree'), (snapshot) => {
+            if (snapshot.exists()) {
+                const url = snapshot.val();
+                document.getElementById('user-tree-img').src = url;
+                document.querySelectorAll('.thumb-img').forEach(img => {
+                    img.classList.remove('selected');
+                    if (img.src.includes(url)) img.classList.add('selected');
+                });
+            } else {
+                document.getElementById('user-tree-img').src = "/removed/christmast6.png";
+            }
+        });
+
+        window.syncTree = (url) => {
+            update(ref(db), { currentTree: url });
+        };
+
+        // --- UTILS ---
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-toggle');
+        let isMusicPlaying = false;
+        window.toggleMusic = () => {
+            if (isMusicPlaying) { bgMusic.pause(); musicBtn.textContent = "🔇"; musicBtn.style.opacity = "0.5"; } 
+            else { bgMusic.play().catch(e=>console.log("Need interaction")); musicBtn.textContent = "🎵"; musicBtn.style.opacity = "1"; }
+            isMusicPlaying = !isMusicPlaying;
+        };
+        document.body.addEventListener('click', () => { if(!isMusicPlaying) window.toggleMusic(); }, { once: true });
+
+        // --- SANTA LOGIC (UPDATED) ---
+        const santaContainer = document.getElementById('santa-container');
+        const santaImg = document.getElementById('santa-img');
+        let isDizzy = false;
+
+        window.hitSanta = () => {
+            if (isDizzy) return;
+            isDizzy = true;
+            santaContainer.style.animationPlayState = 'paused'; // Dừng bay
+            santaImg.classList.add('santa-dizzy'); // Bắt đầu xoay nảy
+
+            setTimeout(() => {
+                santaImg.classList.remove('santa-dizzy'); // Hết xoay
+                santaContainer.style.animationPlayState = 'running'; // Bay tiếp
+                isDizzy = false;
+            }, 1000);
+        };
+
+        // Snow
+        const snowCanvas = document.getElementById('snow-canvas'); const sCtx = snowCanvas.getContext('2d'); let particles = [];
+        function initSnow() { snowCanvas.width = window.innerWidth; snowCanvas.height = window.innerHeight; particles = []; for(let i=0; i<250; i++) particles.push({ x: Math.random()*window.innerWidth, y: Math.random()*window.innerHeight, r: Math.random()*3+1, speed: Math.random()*1 + 0.5 }); }
+        function drawSnow() { sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height); sCtx.fillStyle = "rgba(255, 255, 255, 0.9)"; sCtx.beginPath(); particles.forEach(p => { sCtx.moveTo(p.x, p.y); sCtx.arc(p.x, p.y, p.r, 0, Math.PI*2); p.y += p.speed; if(p.y > window.innerHeight) { p.y = -10; p.x = Math.random()*window.innerWidth; } }); sCtx.fill(); requestAnimationFrame(drawSnow); }
+        initSnow(); drawSnow(); window.addEventListener('resize', initSnow);
+
+        const galleryContainer = document.getElementById('gallery-container');
+        let treeCollection = [ "/removed/christmast6.png", "/removed/christmast5.png", "/removed/christmast3.png", "/removed/christmast4.png", "/removed/christmast1.png", "/removed/christmast2.png", "/removed/christmast8.png", "/removed/christmast7.png" ];
+        galleryContainer.innerHTML = '';
+        treeCollection.forEach((src) => {
+            const thumb = document.createElement('img');
+            thumb.src = src; thumb.className = 'thumb-img';
+            thumb.onclick = () => { window.syncTree(src); };
+            galleryContainer.appendChild(thumb);
+        });
+
+        const fileInput = document.getElementById('file-input');
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    window.syncTree(evt.target.result);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+</html>
